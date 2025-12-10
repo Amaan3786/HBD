@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Nausheen</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        amiri: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        'turkey-teal': '#125B6A',
+                        'gold-accent': '#D4AF37',
+                        'soft-cream': '#FAF9F6',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideInRight: {
+                            '0%': { opacity: '0', transform: 'translateX(20px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        #youtube-player { 
+            position: absolute; top: 0; left: 0; width: 1px; height: 1px; 
+            opacity: 0.01; pointer-events: none; z-index: -1;
+        }
+
+        ::-webkit-scrollbar { display: none; }
+        body { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .page-transition {
+            animation: slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .bg-layer {
+            position: absolute; inset: 0;
+            background-size: cover; background-position: center;
+            transition: opacity 2000ms ease-in-out; 
+        }
+
+        /* Styles for the "Open in Chrome" Warning */
+        #browser-warning {
+            display: none; /* Hidden by default */
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(18, 91, 106, 0.95); /* Turkey Teal */
+            backdrop-filter: blur(10px);
+            flex-direction: column; align-items: center; justify-content: center;
+            color: white; text-align: center; padding: 2rem;
+        }
+    </style>
+</head>
+<body class="bg-soft-cream antialiased min-h-screen overflow-hidden selection:bg-turkey-teal selection:text-white">
+
+    <div id="browser-warning">
+        <div class="max-w-xs space-y-6">
+            <div class="text-6xl">⚠️</div>
+            <h2 class="text-2xl font-serif font-bold text-gold-accent">Wait a second...</h2>
+            <p class="text-sm font-sans leading-relaxed opacity-90">
+                Instagram turns off the music!<br><br>
+                For the best experience, please tap the <span class="font-bold">3 dots (...)</span> at the top right and choose <span class="font-bold">"Open in Browser"</span> or <span class="font-bold">"Open in Chrome"</span>.
+            </p>
+            <button onclick="attemptBreakout()" class="px-6 py-3 bg-white text-turkey-teal rounded-full font-bold text-sm shadow-lg">
+                Try to Open Chrome
+            </button>
+        </div>
+    </div>
+
+    <div id="youtube-player"></div>
+
+    <div id="intro-layer" class="fixed inset-0 z-50 flex items-center justify-center bg-soft-cream transition-opacity duration-1000">
+        <div class="text-center flex flex-col items-center justify-center space-y-6">
+            <h1 class="text-4xl md:text-5xl text-turkey-teal font-amiri opacity-0 animate-[fadeIn_1s_ease-out_0.5s_forwards]">As-salamu alaykum,</h1>
+            <span class="inline-block text-gold-accent text-xs uppercase tracking-[0.2em] font-sans opacity-0 animate-[fadeIn_1s_ease-out_1.5s_forwards]">A Message For</span>
+            <h1 class="text-4xl md:text-5xl text-turkey-teal font-amiri opacity-0 animate-[fadeIn_1s_ease-out_2.5s_forwards]">Nausheen.</h1>
+        </div>
+    </div>
+
+    <div id="main-layer" class="fixed inset-0 z-0 opacity-0 transition-opacity duration-1000 scale-95 transition-transform ease-out">
+        <div id="bg-layer-1" class="bg-layer z-10 opacity-100" style="background-image: url('https://images.pexels.com/photos/19853640/pexels-photo-19853640.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');"></div>
+        <div id="bg-layer-2" class="bg-layer z-0 opacity-0"></div>
+        <div class="absolute inset-0 z-20 bg-gradient-to-b from-turkey-teal/40 via-turkey-teal/30 to-turkey-teal/90"></div>
+    </div>
+
+    <div id="ui-layer" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 opacity-0 transition-opacity duration-500 delay-500 hidden">
+        <div id="start-button-wrapper" class="text-center">
+            <button onclick="startExperience()" class="group relative inline-flex items-center justify-center px-8 py-4 bg-white/90 hover:bg-white text-turkey-teal font-sans font-medium tracking-wide rounded-full shadow-lg transition-all transform hover:scale-105 hover:shadow-2xl ring-1 ring-white/50 backdrop-blur-md">
+                <span class="mr-2">✨</span> Open It
+                <span class="absolute -inset-1 rounded-full border border-white/40 animate-ping opacity-50"></span>
+            </button>
+            <p class="mt-4 text-[10px] text-turkey-teal/60 font-sans tracking-wide">Sound on 🔊</p>
+        </div>
+
+        <div id="card-wrapper" class="hidden w-full max-w-[380px]">
+            <div class="glass-panel rounded-[32px] overflow-hidden p-2 transform translate-y-10 opacity-0 transition-all duration-700" id="actual-card">
+                
+                <div id="page-1" class="page-transition">
+                    <div class="relative h-48 w-full rounded-[24px] overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover" alt="Istanbul">
+                        <div class="absolute inset-0 bg-black/10"></div>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <p class="text-xs uppercase tracking-widest font-sans font-bold opacity-90">Dec 11</p>
+                            <p class="text-xl font-serif italic">Istanbul, Turkey</p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-8 text-center space-y-6">
+                        <h2 class="text-3xl text-turkey-teal font-serif">Happy Birthday!</h2>
+                        <p class="text-gray-600 font-sans text-sm leading-relaxed">
+                            To the girl with a heart full of dreams and hopes.<br><br>
+                            I hope this day brings you peace, smiles, and everything your heart is looking for. But my wish for you is a little bigger than just today...
+                        </p>
+                        
+                        <button onclick="showPage2()" class="w-full py-4 bg-white border border-turkey-teal/20 text-turkey-teal font-sans font-medium rounded-2xl hover:bg-turkey-teal/5 transition-colors flex items-center justify-center gap-2">
+                            <span>Read My Wish</span>
+                            <span class="text-lg">➜</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="page-2" class="hidden">
+                    <div class="relative h-48 w-full rounded-[24px] overflow-hidden">
+                        <img src="https://images.pexels.com/photos/19853640/pexels-photo-19853640.jpeg?auto=compress&cs=tinysrgb&w=800" class="w-full h-full object-cover" alt="Balloons">
+                        <div class="absolute inset-0 bg-black/10"></div>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <p class="text-xs uppercase tracking-widest font-sans font-bold opacity-90">The Dream</p>
+                            <p class="text-xl font-serif italic">Cappadocia</p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-8 text-center space-y-6">
+                        <h2 class="text-2xl text-turkey-teal font-serif">A Special Dua</h2>
+                        <p class="text-gray-600 font-sans text-sm leading-relaxed">
+                            Haanji, I hope apko pasand aaya hoga.<br>
+                            Shukriya apna waqt dene ke liye!
+                            <br><br>
+                            Allah Ta'ala apko hamesha khushiyon aur barkato se nawaze ✨...<br>
+                            Taaki ye sab likhne wale shakhs ka aap khayal rakh sakein. 🙂‍↔️😅
+                        </p>
+                        
+                        <a href="https://www.instagram.com/_amaankhan9/?hl=en" class="block w-full py-4 bg-turkey-teal text-white font-sans font-medium rounded-2xl shadow-lg hover:bg-[#0C414D] transition-colors flex items-center justify-center gap-2 group">
+                            <span>Ameen</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
+                        <p class="text-[10px] text-gray-400 font-sans uppercase tracking-widest mt-2">Say Hi Back</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. INSTAGRAM BROWSER DETECTOR & BREAKOUT ---
+        function isInstagramBrowser() {
+            var ua = navigator.userAgent || navigator.vendor || window.opera;
+            return (ua.indexOf('Instagram') > -1) || (ua.indexOf('FBAN') > -1) || (ua.indexOf('FBAV') > -1);
+        }
+
+        function attemptBreakout() {
+            // Tries to open Chrome via Intent (Works on Android)
+            var url = window.location.href;
+            var urlNoProtocol = url.replace(/^https?:\/\//, '');
+            // Android Chrome Intent
+            window.location.href = `intent://${urlNoProtocol}#Intent;scheme=https;package=com.android.chrome;end`;
+        }
+
+        // Run check on load
+        window.addEventListener('load', () => {
+            if (isInstagramBrowser()) {
+                // Show the warning overlay
+                document.getElementById('browser-warning').style.display = 'flex';
+                
+                // If Android, try to auto-redirect immediately
+                var ua = navigator.userAgent;
+                if (/android/i.test(ua)) {
+                    setTimeout(attemptBreakout, 500);
+                }
+            } else {
+                // Proceed as normal
+                startIntro();
+            }
+        });
+
+        function startIntro() {
+            const intro = document.getElementById('intro-layer');
+            const main = document.getElementById('main-layer');
+            const ui = document.getElementById('ui-layer');
+            setTimeout(() => {
+                intro.style.opacity = '0'; 
+                setTimeout(() => {
+                    intro.classList.add('hidden'); 
+                    main.classList.remove('opacity-0', 'scale-95'); 
+                    main.classList.add('opacity-100', 'scale-100');
+                    ui.classList.remove('hidden');
+                    setTimeout(() => ui.classList.remove('opacity-0'), 100);
+                }, 1000);
+            }, 4500);
+        }
+        // ------------------------------------------------
+
+        // --- MUSIC CONFIGURATION ---
+        const VIDEO_ID = 'PZtFYkMYyJA'; 
+        const START_SECONDS = 55; 
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '100', width: '100', videoId: VIDEO_ID,
+                playerVars: { 'autoplay': 0, 'controls': 0, 'start': START_SECONDS, 'playsinline': 1, 'loop': 1, 'playlist': VIDEO_ID },
+            });
+        }
+
+        let activeLayer = 1; 
+        function smoothBackgroundChange(newUrl) {
+            const currentBg = document.getElementById(`bg-layer-${activeLayer}`);
+            const nextLayerNum = activeLayer === 1 ? 2 : 1;
+            const nextBg = document.getElementById(`bg-layer-${nextLayerNum}`);
+            nextBg.style.backgroundImage = `url('${newUrl}')`;
+            nextBg.style.zIndex = '15'; currentBg.style.zIndex = '10';
+            setTimeout(() => { nextBg.classList.remove('opacity-0'); nextBg.classList.add('opacity-100'); currentBg.classList.remove('opacity-100'); currentBg.classList.add('opacity-0'); }, 50);
+            activeLayer = nextLayerNum;
+        }
+
+        function startExperience() {
+            const btnWrapper = document.getElementById('start-button-wrapper');
+            const cardWrapper = document.getElementById('card-wrapper');
+            const actualCard = document.getElementById('actual-card');
+            
+            if (player && player.playVideo) { player.playVideo(); player.unMute(); player.setVolume(100); }
+
+            const istanbulSunsetUrl = "https://images.pexels.com/photos/3457273/pexels-photo-3457273.jpeg?auto=compress&cs=tinysrgb&w=1920&q=80";
+            smoothBackgroundChange(istanbulSunsetUrl);
+
+            const duration = 2000; const end = Date.now() + duration;
+            (function frame() { confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#125B6A', '#D4AF37'] }); confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#125B6A', '#D4AF37'] }); if (Date.now() < end) requestAnimationFrame(frame); }());
+
+            btnWrapper.style.transform = 'scale(0.8)'; btnWrapper.style.opacity = '0';
+            setTimeout(() => {
+                btnWrapper.classList.add('hidden'); cardWrapper.classList.remove('hidden');
+                setTimeout(() => { actualCard.classList.remove('translate-y-10', 'opacity-0'); actualCard.classList.add('translate-y-0', 'opacity-100'); }, 50);
+            }, 300);
+        }
+
+        function showPage2() {
+            const p1 = document.getElementById('page-1');
+            const p2 = document.getElementById('page-2');
+            const blueMosqueNightUrl = "https://images.unsplash.com/photo-1527838832700-5059252407fa?auto=format&fit=crop&w=1920&q=80";
+            smoothBackgroundChange(blueMosqueNightUrl);
+            p1.style.opacity = '0'; p1.style.transform = 'translateX(-20px)'; p1.style.transition = 'all 0.5s ease';
+            setTimeout(() => { p1.classList.add('hidden'); p2.classList.remove('hidden'); p2.classList.add('page-transition'); }, 500);
+        }
+    </script>
+</body>
+</html>
